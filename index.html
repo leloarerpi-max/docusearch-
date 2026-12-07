@@ -2,32 +2,28 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Recherche dans les notices d'assurance de prêt</title>
+<meta name="claude:search" content="Outil de recherche dans huit notices d'information d'assurance de prêt. On tape une question, les notices sont classées par mots trouvés, avec réponses rapides par thème, tableau de points clés et différences entre versions. Barre sombre en haut, menu latéral à gauche, fond clair vert et blanc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F4F5F8; --surface:#FFFFFF; --ink:#16233B; --muted:#5A667C; --line:#DCE0E8;
-  --accent:#1B3A8A; --accent-ink:#FFFFFF; --hover:#ECEFF6; --mark:#FFE585; --mark-ink:#16233B;
-  --warn:#8A4B00; --warn-bg:#FFF1D6; --del:#F9D9D9; --del-ink:#7A1C1C; --ins:#D5F0DA; --ins-ink:#14532D;
-  --shadow:0 10px 40px rgba(22,35,59,.18);
-  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --serif:'Newsreader',Georgia,'Times New Roman',serif;
+  --paper:#F6F8F7; --surface:#FFFFFF; --ink:#0F2420; --muted:#4B625D; --line:#D5DEDB;
+  --accent:#0B6E63; --accent-ink:#FFFFFF; --hover:#EDF2F0; --mark:#FFD84D; --mark-ink:#0F2420;
+  --warn:#6B4200; --warn-bg:#FFE9B8; --del:#F9D9D9; --del-ink:#7A1C1C; --ins:#D9F0E8; --ins-ink:#0B5A4A;
+  --shadow:0 10px 40px rgba(15,36,32,.18);
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:var(--sans);
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#0D1423; --surface:#141D30; --ink:#E9EDF5; --muted:#95A2BA; --line:#25304A;
-    --accent:#9DB8FF; --accent-ink:#0D1423; --hover:#1B2640; --mark:#6E5C0C; --mark-ink:#FFF4C4;
-    --warn:#FFD28A; --warn-bg:#3A2A0A; --del:#5A2323; --del-ink:#FFD6D6; --ins:#1E4A2C; --ins-ink:#CDF5D6; --shadow:0 10px 40px rgba(0,0,0,.5);
-  }
-}
 :root[data-theme="dark"]{
-  --paper:#0D1423; --surface:#141D30; --ink:#E9EDF5; --muted:#95A2BA; --line:#25304A;
-  --accent:#9DB8FF; --accent-ink:#0D1423; --hover:#1B2640; --mark:#6E5C0C; --mark-ink:#FFF4C4;
-  --warn:#FFD28A; --warn-bg:#3A2A0A; --del:#5A2323; --del-ink:#FFD6D6; --ins:#1E4A2C; --ins-ink:#CDF5D6; --shadow:0 10px 40px rgba(0,0,0,.5);
+  --paper:#0B1715; --surface:#12221F; --ink:#E6F0EE; --muted:#9DB5B0; --line:#25403B;
+  --accent:#5FD3BF; --accent-ink:#0B1715; --hover:#1A2F2B; --mark:#6E5C0C; --mark-ink:#FFF4C4;
+  --warn:#FFD28A; --warn-bg:#3A2A0A; --del:#5A2323; --del-ink:#FFD6D6; --ins:#14463B; --ins-ink:#BDF3E4; --shadow:0 10px 40px rgba(0,0,0,.5);
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -186,11 +182,74 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 #rText{max-width:72ch;margin:0 auto;font:19px/1.7 var(--serif);white-space:pre-line}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;z-index:60;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
 .foot{margin-top:28px;color:var(--muted);font-size:13px;max-width:78ch}
+/* ---- refonte : barre du haut + menu latéral ---- */
+.topbar{background:#0F2420;color:#fff}
+.topin{max-width:1320px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:56px}
+.topbar h1{font:600 16px/1.2 var(--sans);margin:0;letter-spacing:.01em}
+.topbar .tabs{margin:0;border:0;gap:2px;align-self:stretch}
+.topbar .tab{color:#B8CBC6;padding:17px 14px 14px;margin:0;font-size:14px;border-bottom:3px solid transparent}
+.topbar .tab:hover{color:#fff}
+.topbar .tab.on{color:#fff;border-bottom-color:#5FD3BF;font-weight:600}
+.topbar .count{margin-left:auto;display:flex;align-items:center;gap:12px;color:#B8CBC6;font-size:13px}
+.topbar .btn{background:transparent;color:#fff;border-color:#ffffff55}
+.topbar .btn:hover{background:#ffffff1f}
+.topbar :focus-visible{outline-color:#5FD3BF}
+.wrap{max-width:1320px;padding:0 0 120px}
+.layout{display:flex;flex-wrap:wrap;align-items:flex-start}
+.side{flex:0 0 300px;min-width:0;padding:24px 24px 28px 32px;display:flex;flex-direction:column;gap:20px;background:var(--surface);border-right:1px solid var(--line);align-self:stretch}
+.content{flex:999 1 560px;min-width:0;padding:28px 32px 40px}
+.slabel{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.side .searchwrap{margin:0}
+#q{padding:13px 40px 13px 14px;font-size:17px;border:2px solid var(--accent);border-radius:10px}
+.searchwrap kbd{right:12px}
+#clear{right:8px;width:28px;height:28px}
+.side .clientbar{margin:0;padding:0;border:0;background:none;display:block;border-radius:0}
+.side .clientbar.on{box-shadow:none}
+.side .clientbar label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.side .clientbar select{width:100%;min-height:42px}
+.side .clientbar .hintc{display:block;margin-top:8px;font-size:12.5px;line-height:1.45}
+.side .chips{flex-direction:column;gap:2px;margin:0}
+.side .chip{border:0;border-radius:8px;padding:9px 12px;text-align:left;font-size:14px;color:var(--ink);min-height:40px}
+.side .chip:hover{background:var(--hover)}
+.side .chip.on{background:var(--ins);color:var(--ins-ink);font-weight:600}
+.side .filters{flex-direction:column;align-items:stretch;margin:0;gap:8px}
+.side .filters select{width:100%;min-height:42px}
+.btn,.cp,.pgl{min-height:0}
+.btn{min-height:40px}.btn.small{min-height:36px}
+.pg,.pgl{font-family:var(--mono)}
+.pgl{background:var(--hover);border:0;color:var(--accent);padding:1px 7px;border-radius:4px}
+.cov{background:var(--ins);color:var(--ins-ink)}
+.vb-cond{background:var(--warn-bg);color:var(--warn)}
+.res{border-radius:12px}
+.res h3{font-weight:600}
+.glance{display:flex;flex-wrap:wrap;gap:8px;background:none;padding:0;margin:0 0 14px}
+.glance>div:first-child{flex:0 0 100%;color:var(--muted);font-size:13px}
+.glance>div+div{margin:0;padding:8px 14px;border-radius:10px;background:var(--hover);font-size:14px}
+.fiche{border:1px solid var(--line);border-radius:12px;padding:20px 22px 16px}
+.fiche .lab{color:var(--muted);font-size:13px;font-weight:500}
+.fiche h3{font:600 24px/1.25 var(--sans);letter-spacing:-.01em;margin:2px 0 14px}
+.ft{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:0 0 4px}
+.ftin{min-width:780px;width:100%}
+.frow{display:grid;grid-template-columns:var(--cols);gap:0 14px;padding:14px 16px;align-items:start}
+.fhead{background:var(--hover);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:11px 18px}
+.fn{border-top:1px solid var(--line)}
+.fname{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.fname b{font-size:15px;font-weight:600}
+.fname span{font-size:12.5px;color:var(--muted)}
+.fc .fl{display:none}
+@media (max-width:700px){.fhead{display:none}.ftin{min-width:0}.frow{grid-template-columns:1fr;gap:12px}.fc .fl{display:block}}
+.fc{min-width:0;font-size:13.5px;line-height:1.5}
+.fc .fl{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.fc.abs>div:not(.fl){color:var(--muted);font-style:italic}
+.fc.cond{color:var(--warn)}
+.fn:has(.fc.cond){background:color-mix(in srgb,var(--warn-bg) 40%,transparent)}
+@media (min-width:901px){.side{position:sticky;top:0;max-height:100vh;overflow:auto;align-self:flex-start;min-height:calc(100vh - 56px)}}
+@media (max-width:900px){.side .chips{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}.side .chip{border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:0 0 auto;padding:6px 14px}.side{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line);padding:20px;min-height:0}.content{padding:20px}.topin{padding:0 16px}}
 @media (max-width:760px){
   .lhead{display:none}
   .row{grid-template-columns:36px minmax(0,1fr) auto}
   .col-ass,.col-pages,.col-ver{display:none}
-  .top h1{font-size:25px}
+  .topbar h1{font-size:15px}
   #q{font-size:17px}
   .dfhead,.dfi{grid-template-columns:1fr}
   .dfc+.dfc{border-left:0;border-top:1px solid var(--line)}
@@ -201,7 +260,11 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
   :root{--paper:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#bbb;--hover:#eee;--accent:#000}
   body{background:#fff;color:#000;font-size:10.5pt}
   .wrap{max-width:none;padding:0}
-  .top,.clientbar,.tabs,.searchwrap,.chips,.filters,.bar,.toast,.reader,.foot,.btn,.cp,.linkbtn,.ktools,.dsel,.dchips,.noprint,.chk,.sumrow .acts{display:none!important}
+  .content{padding:0}
+  .fn{break-inside:avoid}
+  .fc.cond{background:none}
+  .ft{overflow:visible}.ftin{min-width:0}
+  .top,.topbar,.side,.clientbar,.tabs,.searchwrap,.chips,.filters,.bar,.toast,.reader,.foot,.btn,.cp,.linkbtn,.ktools,.dsel,.dchips,.noprint,.chk,.sumrow .acts{display:none!important}
   .printhead{display:block!important;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #000}
   .printhead h1{font:600 16pt var(--serif);margin:0}
   .printhead p{margin:2px 0 0;font-size:10pt}
@@ -225,41 +288,53 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>Notices d'assurance de prêt</h1>
-    <span class="count"><span id="count"></span> <button class="btn small" id="btnLink" title="Copier le lien de cette recherche">Copier le lien de cette recherche</button></span>
-  </div>
-
-  <div class="clientbar" id="clientbar">
-    <label for="fClient">Contrat du client</label>
-    <select id="fClient" aria-label="Contrat du client"></select>
-    <span class="hintc" id="clientHint">Choisissez la notice du client : toutes les recherches se limitent à ce contrat.</span>
-  </div>
-
+<header class="topbar"><div class="topin">
+  <h1>Notices d'assurance de prêt</h1>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="search">Rechercher</button>
     <button class="tab" role="tab" data-tab="keys">Points clés</button>
     <button class="tab" role="tab" data-tab="diff">Ce qui change</button>
   </div>
-
-  <div class="searchwrap">
-    <input id="q" type="search" placeholder="Posez votre question : franchise, âge limite, exclusions sport, IPT…" autocomplete="off" spellcheck="false" aria-label="Rechercher dans les notices">
-    <button id="clear" hidden aria-label="Effacer la recherche">×</button>
-    <kbd id="kbd">/</kbd>
+  <span class="count"><span id="count"></span> <button class="btn small" id="btnLink" title="Copier le lien de cette recherche">Copier le lien de cette recherche</button></span>
+</div></header>
+<div class="wrap">
+  <div class="layout">
+  <aside class="side">
+    <div class="searchwrap-box">
+      <label class="slabel" for="q">Votre question</label>
+      <div class="searchwrap">
+        <input id="q" type="search" placeholder="franchise, âge limite, exclusions sport, IPT…" autocomplete="off" spellcheck="false" aria-label="Rechercher dans les notices">
+        <button id="clear" hidden aria-label="Effacer la recherche">×</button>
+        <kbd id="kbd">/</kbd>
+      </div>
+    </div>
+    <div>
+      <div class="slabel">Recherches rapides</div>
+      <div class="chips" id="chips" aria-label="Recherches rapides"></div>
+    </div>
+    <div>
+      <div class="slabel">Filtrer</div>
+      <div class="filters" id="filters">
+        <select id="fAss" aria-label="Filtrer par assureur"></select>
+        <select id="fBase" aria-label="Filtrer par base de cotisation">
+          <option value="">CRD et CI</option>
+          <option value="CRD">CRD (capital restant dû)</option>
+          <option value="CI">CI (capital initial)</option>
+        </select>
+      </div>
+    </div>
+    <div class="clientbar" id="clientbar">
+      <label for="fClient">Contrat du client</label>
+      <select id="fClient" aria-label="Contrat du client"></select>
+      <span class="hintc" id="clientHint">Choisissez la notice du client : toutes les recherches se limitent à ce contrat.</span>
+    </div>
+  </aside>
+  <div class="content">
+    <div class="printhead" id="printhead"></div>
+    <main id="main"></main>
+    <p class="foot" id="foot"></p>
   </div>
-  <div class="chips" id="chips" aria-label="Recherches rapides"></div>
-  <div class="filters" id="filters">
-    <select id="fAss" aria-label="Filtrer par assureur"></select>
-    <select id="fBase" aria-label="Filtrer par base de cotisation">
-      <option value="">CRD et CI</option>
-      <option value="CRD">CRD (capital restant dû)</option>
-      <option value="CI">CI (capital initial)</option>
-    </select>
   </div>
-  <div class="printhead" id="printhead"></div>
-  <main id="main"></main>
-  <p class="foot" id="foot"></p>
 </div>
 
 <div class="bar" id="bar" hidden></div>
@@ -675,9 +750,25 @@ function glanceHtml(f, docs){
   const ks = [...groups.keys()].sort((a, b) => order[a.split('|')[0]] - order[b.split('|')[0]]);
   return `<div class="glance"><div><b>${esc(row.l)}</b></div>` + ks.map(k => { const [kind, label] = k.split('|'); return `<div><span class="vb vb-${kind}">${esc(label)}</span> ${esc(groups.get(k).join(', '))}</div>`; }).join('') + '</div>';
 }
+function ficheBody(f, docs){
+  const kmap = {yes: ['ok', 'Oui'], cond: ['cond', 'Sous conditions'], no: ['no', 'Non']};
+  const cols = `--cols:150px repeat(${f.rows.length},minmax(0,1fr))`;
+  const head = `<div class="frow fhead" style="${cols}"><div>Notice</div>` + f.rows.map(r => `<div>${esc(r.l)}</div>`).join('') + '</div>';
+  const body = docs.map(d => {
+    const cells = f.rows.map(r => {
+      const c = r.c[d.id]; if (!c) return '<div class="fc"></div>';
+      const bd = c.k ? kmap[c.k] : (c.b ? c.b.split(/:(.*)/s) : null);
+      const badgeH = bd ? `<div><span class="vb vb-${esc(bd[0])}">${esc(bd[1])}</span></div>` : '';
+      const pg = c.p.map(p => `<button class="pgl" data-open="${d.id}" data-page="${p - 1}" title="Ouvrir la page ${p}">p. ${p}</button>`).join(' ');
+      return `<div class="fc${c.abs ? ' abs' : ''}${c.k === 'cond' ? ' cond' : ''}"><div class="fl">${esc(r.l)}</div>${badgeH}<div>${esc(c.k === 'yes' ? c.v.replace(/^Oui\s*:\s*/, '') : c.v)}${pg ? ' ' + pg : ''}</div>${c.n ? `<div class="kn">Attention : ${esc(c.n)}</div>` : ''}</div>`;
+    }).join('');
+    return `<div class="frow fn" style="${cols}"><div class="fname"><b>${esc(d.name)}</b><span>${esc(d.assureur)}, ${esc(d.version)}</span>${badge(d)}</div>${cells}</div>`;
+  }).join('');
+  return `<div class="ft"><div class="ftin">${head}${body}</div></div>`;
+}
 function ficheHtml(f, docs){
-  return `<section class="fiche" data-fiche="${f.id}"><span class="lab">Réponse rapide</span><h3>${esc(f.title)}</h3><p class="fq">${esc(f.q)}</p>` + glanceHtml(f, docs) +
-    keyTable(f.rows, docs) +
+  return `<section class="fiche" data-fiche="${f.id}"><span class="lab">Réponse rapide · ${esc(f.title)}</span><h3>${esc(f.q)}</h3>` + glanceHtml(f, docs) +
+    ficheBody(f, docs) +
     `<div class="ftools"><button class="btn small" data-cpfiche="${f.id}">Copier cette réponse</button><button class="btn small" data-act="print">Imprimer</button></div>` +
     `<p class="knote">Chaque ligne renvoie à la page de la notice (« p. N »). « Non précisé » signifie que la notice n'en parle pas : voir le certificat d'adhésion du client.</p></section>`;
 }
