@@ -184,7 +184,7 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 .foot{margin-top:28px;color:var(--muted);font-size:13px;max-width:78ch}
 /* ---- refonte : barre du haut + menu latéral ---- */
 .topbar{background:#0F2420;color:#fff}
-.topin{max-width:1320px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:56px}
+.topin{max-width:none;margin:0;padding:0 32px;display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:56px}
 .topbar h1{font:600 16px/1.2 var(--sans);margin:0;letter-spacing:.01em}
 .topbar .tabs{margin:0;border:0;gap:2px;align-self:stretch}
 .topbar .tab{color:#B8CBC6;padding:17px 14px 14px;margin:0;font-size:14px;border-bottom:3px solid transparent}
@@ -194,10 +194,10 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 .topbar .btn{background:transparent;color:#fff;border-color:#ffffff55}
 .topbar .btn:hover{background:#ffffff1f}
 .topbar :focus-visible{outline-color:#5FD3BF}
-.wrap{max-width:1320px;padding:0 0 120px}
+.wrap{max-width:none;padding:0 0 120px}
 .layout{display:flex;flex-wrap:wrap;align-items:flex-start}
 .side{flex:0 0 300px;min-width:0;padding:24px 24px 28px 32px;display:flex;flex-direction:column;gap:20px;background:var(--surface);border-right:1px solid var(--line);align-self:stretch}
-.content{flex:999 1 560px;min-width:0;padding:28px 32px 40px}
+.content{flex:999 1 560px;min-width:0;padding:28px clamp(20px,2.5vw,48px) 40px}
 .slabel{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .side .searchwrap{margin:0}
 #q{padding:13px 40px 13px 14px;font-size:17px;border:2px solid var(--accent);border-radius:10px}
@@ -236,8 +236,15 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 .fname{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .fname b{font-size:15px;font-weight:600}
 .fname span{font-size:12.5px;color:var(--muted)}
-.fc .fl{display:none}
-@media (max-width:700px){.fhead{display:none}.ftin{min-width:0}.frow{grid-template-columns:1fr;gap:12px}.fc .fl{display:block}}
+.fnc{border-top:1px solid var(--line);padding:16px 0}
+.fnc:first-of-type{border-top:2px solid var(--ink)}
+.fnh{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.fnh b{font-size:16px;font-weight:600}
+.fnh span{font-size:13px;color:var(--muted)}
+.fng{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px}
+.fnc .fc .fl{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.ft .fc .fl{display:none}
+@media (max-width:700px){.fhead{display:none}.ftin{min-width:0}.frow{grid-template-columns:1fr;gap:12px}.ft .fc .fl{display:block}}
 .fc{min-width:0;font-size:13.5px;line-height:1.5}
 .fc .fl{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .fc.abs>div:not(.fl){color:var(--muted);font-style:italic}
@@ -245,8 +252,23 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 .fn:has(.fc.cond){background:color-mix(in srgb,var(--warn-bg) 40%,transparent)}
 @media (min-width:901px){.side{position:sticky;top:0;max-height:100vh;overflow:auto;align-self:flex-start;min-height:calc(100vh - 56px)}}
 @media (max-width:900px){.side .chips{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}.side .chip{border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:0 0 auto;padding:6px 14px}.side{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line);padding:20px;min-height:0}.content{padding:20px}.topin{padding:0 16px}}
+.sbody{display:block;min-width:0}
+.sbody .tx{display:block}
+.chap{display:block;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:3px}
+.snip{padding-right:150px}
+.cp2{right:70px}
+.sn.nosim .snip{padding-right:74px}
+.searchwrap-box{position:relative}
+.sugg{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);position:absolute;left:0;right:0;z-index:30}
+.sugg button{display:flex;justify-content:space-between;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:7px;min-height:40px;font-size:14px}
+.sugg button:hover,.sugg button:focus-visible{background:var(--hover)}
+.sugg small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+#garbox select{width:100%;min-height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.simwrap{max-width:none;margin:0}
+#sim .cmp{grid-auto-columns:minmax(340px,1fr)}
 @media (max-width:760px){
   .lhead{display:none}
+  .snip{padding-right:6px;padding-bottom:44px}.cp{top:auto;bottom:8px}.cp2{right:70px}
   .row{grid-template-columns:36px minmax(0,1fr) auto}
   .col-ass,.col-pages,.col-ver{display:none}
   .topbar h1{font-size:15px}
@@ -261,7 +283,7 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
   body{background:#fff;color:#000;font-size:10.5pt}
   .wrap{max-width:none;padding:0}
   .content{padding:0}
-  .fn{break-inside:avoid}
+  .fn,.fnc{break-inside:avoid}
   .fc.cond{background:none}
   .ft{overflow:visible}.ftin{min-width:0}
   .top,.topbar,.side,.clientbar,.tabs,.searchwrap,.chips,.filters,.bar,.toast,.reader,.foot,.btn,.cp,.linkbtn,.ktools,.dsel,.dchips,.noprint,.chk,.sumrow .acts{display:none!important}
@@ -307,6 +329,7 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
         <button id="clear" hidden aria-label="Effacer la recherche">×</button>
         <kbd id="kbd">/</kbd>
       </div>
+      <ul id="sugg" class="sugg" role="listbox" aria-label="Suggestions" hidden></ul>
     </div>
     <div>
       <div class="slabel">Recherches rapides</div>
@@ -323,6 +346,17 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
         </select>
       </div>
     </div>
+    <div id="garbox">
+      <label class="slabel" for="fGar">Garantie</label>
+      <select id="fGar" aria-label="Limiter la recherche à une garantie">
+        <option value="">Toutes les garanties</option>
+        <option value="deces">Décès</option>
+        <option value="ptia">PTIA</option>
+        <option value="itt">ITT</option>
+        <option value="ipt">IPT</option>
+        <option value="ipp">IPP</option>
+      </select>
+    </div>
     <div class="clientbar" id="clientbar">
       <label for="fClient">Contrat du client</label>
       <select id="fClient" aria-label="Contrat du client"></select>
@@ -335,6 +369,14 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
     <p class="foot" id="foot"></p>
   </div>
   </div>
+</div>
+
+<div class="reader" id="sim" hidden role="dialog" aria-modal="true" aria-label="Même passage dans les autres notices">
+  <div class="rhead">
+    <div class="ttl"><b>Même passage dans les autres notices</b><span id="simSub"></span></div>
+    <button class="btn" id="simClose">Fermer</button>
+  </div>
+  <div class="rbody" id="simBody"></div>
 </div>
 
 <div class="bar" id="bar" hidden></div>
@@ -402,6 +444,34 @@ const SYN = [
   {k:['aeras','gis','invalidité spécifique','risque aggravé','risque aggravé de santé'], a:['AERAS','invalidité spécifique','risque aggravé']},
   {k:['questionnaire de santé','formalités médicales','sélection médicale','questionnaire médical'], a:['questionnaire de santé','formalités médicales','sélection médicale']},
   {k:['maternité','paternité','congé maternité','grossesse'], a:['maternité','paternité','grossesse']},
+  {k:['décès','décédé','mort','décéder'], a:['décès','décédé']},
+  {k:['bénéficiaire','héritier','clause bénéficiaire','ayant droit'], a:['bénéficiaire','bénéficiaires','ayants droit','héritiers']},
+  {k:['sinistre','déclarer un sinistre','déclaration de sinistre','demande de prestation','dossier sinistre'], a:['sinistre','déclaration du sinistre','prestations']},
+  {k:['pièces justificatives','justificatif','justificatifs','certificat médical','documents à fournir'], a:['pièces justificatives','justificatif','certificat médical']},
+  {k:['prix'], a:['cotisation','prime','tarif']},
+  {k:['expatriation','résidence à l\'étranger','territorialité'], a:['étranger','territorialité','résidence','monde entier']},
+  {k:['guerre','conflit','émeute','attentat','terrorisme'], a:['guerre','émeute','attentat','terrorisme','insurrection']},
+  {k:['hospitalisation','hôpital','clinique','hospitalisé'], a:['hospitalisation','hôpital','clinique','établissement hospitalier']},
+  {k:['handicap','infirmité'], a:['handicap','infirmité']},
+  {k:['médecin conseil','expertise','contrôle médical','expert'], a:['médecin conseil','expertise','contrôle médical','médecin expert']},
+  {k:['rechute','reprise du travail','reprise','nouvel arrêt'], a:['rechute','reprise','reprise du travail']},
+  {k:['cumul','cumuler'], a:['cumul']},
+  {k:['travailleur non salarié','chef d\'entreprise','gérant'], a:['travailleur non salarié','chef d\'entreprise','indépendant']},
+  {k:['parachutisme','moto','alpinisme','deltaplane','plongée','sports à risque','sport dangereux'], a:['sport','sports','plongée','alpinisme','compétition']},
+  {k:['fausse déclaration','nullité','mensonge','omission'], a:['fausse déclaration','nullité','réticence','omission','sanction']},
+  {k:['prescription','délai pour agir','forclusion'], a:['prescription','forclusion']},
+  {k:['réclamation','litige','médiation','plainte','médiateur'], a:['réclamation','litige','médiation','médiateur','plainte']},
+  {k:['rgpd','cnil','données personnelles','données'], a:['données personnelles','cnil','rgpd','protection des données']},
+  {k:['remboursement anticipé','rachat de prêt','rachat de crédit','renégociation','renégocier'], a:['remboursement anticipé','rachat de prêt','renégociation','substitution']},
+  {k:['capital','capital assuré','capital garanti'], a:['capital assuré','capital garanti','capitaux assurés','capital restant dû']},
+  {k:['quotité','quotités','part assurée'], a:['quotité','quotités']},
+  {k:['arrêt de travail prolongé','longue maladie','maladie longue durée','ald'], a:['longue maladie','arrêt de travail']},
+  {k:['exonération','exonération des cotisations','exonération de cotisations'], a:['exonération','exonération des cotisations']},
+  {k:['fin de garantie','cessation','cesse','expiration','terme du prêt'], a:['cessation des garanties','fin des garanties','cesse','terme du contrat']},
+  {k:['majeur','mineur','âge','age'], a:['âge','anniversaire','limite d\'âge']},
+  {k:['hernie','discopathie','sciatique','lumbago','arthrose','tendinite'], a:['hernie','discopathie','sciatique','lumbago','arthrose','dos']},
+  {k:['épuisement','anxiété','stress','bipolaire','schizophrénie'], a:['dépression','psychiatrique','psychose']},
+  {k:['cancer','tumeur','vih','covid','diabète','diabete','maladie grave','maladies graves','pathologie'], a:['questionnaire de santé','risque aggravé','sélection médicale']},
   {k:['fumeur','non-fumeur','tabac','tabagisme','cigarette'], a:['fumeur','tabac','tabagisme']},
   {k:['alcool','alcoolémie','ivresse','alcoolisme'], a:['alcool','alcoolémie','ivresse']},
   {k:['retraite','pension vieillesse','préretraite','pré-retraite'], a:['retraite','pension vieillesse']},
@@ -438,6 +508,9 @@ function buildTerms(q){
   const terms = [], seen = new Set();
   const add = (typed, group) => { const t = makeTerm(typed, group); const key = t.alts.join('|'); if (t.alts[0].length >= 2 || /\d/.test(t.alts[0])){ if (!seen.has(key)){ seen.add(key); terms.push(t); } } };
   let rest = q;
+  const numTerms = [];
+  rest = rest.replace(/(\d{1,3})\s*(jours?|ans?|mois)(?![a-zà-ÿ])/gi, (m, n, u) => { numTerms.push([m.trim(), numGroup(+n, u.toLowerCase())]); return ' '; });
+  numTerms.forEach(([typed, g]) => add(typed, g));
   rest = rest.replace(/"([^"]+)"/g, (m, p) => { add(p, KEYMAP.get(norm(p).replace(/\s+/g, ' ').trim())); return ' '; });
   let nrest = norm(rest);
   for (const key of MULTIKEYS){
@@ -489,7 +562,7 @@ DOCS.forEach(d => {
   d._meta = norm([d.name, d.assureur, d.base, d.version, d.ref, d.produit].join(' | '));
 });
 const byId = id => DOCS.find(d => d.id === id);
-const state = {q: '', ass: '', base: '', client: '', tab: 'search', mode: 'search', sel: new Set(), dA: 'meros_crd', dB: 'meros_ci', dFilter: 'mod', dLimit: 40, hl: false};
+const state = {q: '', ass: '', base: '', client: '', tab: 'search', mode: 'search', sel: new Set(), dA: 'meros_crd', dB: 'meros_ci', dFilter: 'mod', dLimit: 40, hl: false, gar: ''};
 
 /* ---------- Fautes de frappe ---------- */
 const VOC = new Map(), DISP = new Map();
@@ -538,9 +611,16 @@ function correctQuery(q){
   })).join('');
   return {q: out, fixes};
 }
-let _tq = null, _tr = null;
+let _tq = null, _tr = null, lastFail = false;
+const GARS = [['deces','Décès'],['ptia','PTIA'],['itt','ITT'],['ipt','IPT'],['ipp','IPP']];
 function T(){
-  if (_tq !== state.q){ _tq = state.q; const c = correctQuery(state.q); _tr = {terms: buildTerms(c.q), fixes: c.fixes, qc: c.q}; }
+  const key = state.q + '|' + state.gar;
+  if (_tq !== key){
+    _tq = key; const c = correctQuery(state.q); const terms = buildTerms(c.q);
+    const g = GARS.find(x => x[0] === state.gar);
+    if (g && terms.length) terms.push(makeTerm(g[1], KEYMAP.get(norm(g[1]))));
+    _tr = {terms, fixes: c.fixes, qc: c.q};
+  }
   return _tr;
 }
 
@@ -551,16 +631,84 @@ const THEMES = [
   ['Sports','sport'],['Renonciation','renonciation'],['AERAS','AERAS'],['Fumeur','fumeur']
 ];
 
+/* ---------- Chapitres ---------- */
+const KEEPUP = new Set(['ITT','IPT','IPP','PTIA','AERAS','GIS','TPT','CRD','CI','RGPD','TVA']);
+function capTitle(t){
+  const s = t.toLowerCase().replace(/\s+/g, ' ').trim();
+  const w = t.trim().split(/\s+/).map(x => (KEEPUP.has(x) || /^\(?(?:[A-Z]\.){2,}[A-Z]?\.?\)?$/.test(x)) ? x : null);
+  const parts = s.split(' ').map((x, i) => w[i] || x);
+  const r = parts.join(' ');
+  return r.charAt(0).toUpperCase() + r.slice(1);
+}
+function headsOf(d){
+  if (d._heads) return d._heads;
+  const out = [];
+  d.pages.forEach((txt, pi) => {
+    if (!txt) return;
+    let off = 0;
+    txt.split('\n').forEach(line => {
+      const start = off; off += line.length + 1;
+      const l = line.trim(); if (l.length < 6 || l.length > 110) return;
+      const letters = l.replace(/[^A-Za-zÀ-ÿ]/g, ''); if (letters.length < 4) return;
+      const up = letters.replace(/[^A-ZÀ-ÝŒ]/g, '').length / letters.length;
+      const m = l.match(/^ARTICLE\s+([IVX]+|\d{1,2})\s*[:\-–—.]?\s*(.*)$/);
+      if (m && m[2] && up > 0.7){
+        if (/\s\d{1,3}$/.test(m[2])) return;
+        out.push({page: pi + 1, off: start, text: 'Article ' + m[1] + ' – ' + capTitle(m[2])}); return;
+      }
+      if (/^(SOMMAIRE|TABLE DES MATI)/i.test(l)) return;
+      if (up < 0.85 || /\d{4}|%|( X){2}|NOTICE D|\s\d+\s+\d+|\s\d{1,3}$/.test(l)) return;
+      if (l.split(/\s+/).length < 2 && letters.length < 8) return;
+      out.push({page: pi + 1, off: start, text: capTitle(l)});
+    });
+  });
+  d._heads = out; return out;
+}
+function chapterAt(d, page, off){
+  let best = '';
+  for (const h of headsOf(d)){ if (h.page < page || (h.page === page && h.off <= off)) best = h.text; else break; }
+  return best;
+}
+
+/* ---------- Chiffres ---------- */
+function fr(n){
+  const u = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const t = ['','','vingt','trente','quarante','cinquante','soixante'];
+  if (n < 20) return u[n];
+  if (n < 70){ const d = Math.floor(n / 10), r = n % 10; return t[d] + (r === 1 ? ' et un' : r ? '-' + u[r] : ''); }
+  if (n < 80){ const r = n - 60; return 'soixante' + (r === 11 ? ' et onze' : '-' + u[r]); }
+  if (n < 100){ const r = n - 80; return 'quatre-vingt' + (r ? '-' + u[r] : 's'); }
+  if (n < 1000){ const c = Math.floor(n / 100), r = n % 100; const h = (c === 1 ? 'cent' : u[c] + ' cent' + (r ? '' : 's')); return r ? h + ' ' + fr(r) : h; }
+  return String(n);
+}
+function numGroup(n, unit){
+  const a = [];
+  const add = x => { if (!a.includes(x)) a.push(x); };
+  const spell = (k, un) => { const w = fr(k) + ' ' + un; add(w); if (w.includes('-')) add(w.replace(/-/g, ' ')); };
+  if (/^j/.test(unit)){
+    add(n + ' jours'); if (n === 1) add('1 jour'); spell(n, 'jours');
+    if (n % 30 === 0 && n >= 30 && n <= 360){ const m = n / 30; add(m + ' mois'); spell(m, 'mois'); }
+  } else if (/^m/.test(unit)){
+    add(n + ' mois'); spell(n, 'mois');
+    if (n <= 12){ add(n * 30 + ' jours'); }
+  } else {
+    add(n + ' ans'); if (n === 1) add('1 an'); spell(n, 'ans');
+    add(n + 'eme anniversaire'); add(n + ' eme anniversaire'); add(n + 'e anniversaire'); add(n + ' ans revolus');
+  }
+  return {a};
+}
+
 /* ---------- Recherche ---------- */
 function splitPassages(d){
   if (d._punits) return d._punits;
   const out = [];
   d.pages.forEach((txt, pi) => {
     if (!txt) return;
+    let cur = 0;
     txt.split(/\n\n+/).forEach(par => {
       par.replace(/([.;:?!])\s+(?=[A-ZÀ-ÝÉÈ•«(–])/g, '$1\u0001').replace(/\s+(?=•\s)/g, '\u0001').replace(/\s+(?=-\s+[A-ZÀ-ÝÉÈ])/g, '\u0001').split('\u0001').forEach(s => {
         const t = s.trim();
-        if (t.length >= 3) out.push({t, nt: norm(t), page: pi + 1});
+        if (t.length >= 3){ let ix = txt.indexOf(t, cur); if (ix < 0) ix = cur; else cur = ix + t.length; out.push({t, nt: norm(t), page: pi + 1, off: ix}); }
       });
     });
   });
@@ -637,9 +785,11 @@ function badge(d){
   return `<span class="base" title="La notice ne précise pas si la cotisation est calculée sur le capital restant dû ou sur le capital initial">base ?</span>`;
 }
 const baseTxt = d => (d.base === 'CRD' || d.base === 'CI') ? d.base : 'base de cotisation non précisée';
-function snItem(d, w, terms){
-  const t = winText(splitPassages(d), w.i0, w.j);
-  return `<li class="sn"><button class="snip" data-open="${d.id}" data-page="${w.page}"><span class="pg">p. ${w.page + 1}</span><span class="tx">${highlight(t, terms)}</span></button><button class="cp" data-cp="${d.id}|${w.i0}|${w.j}" title="Copier ce passage avec sa source" aria-label="Copier ce passage">Copier</button></li>`;
+function snItem(d, w, terms, noSim){
+  const us = splitPassages(d);
+  const t = winText(us, w.i0, w.j);
+  const ch = chapterAt(d, us[w.i0].page, us[w.i0].off);
+  return `<li class="sn${noSim ? ' nosim' : ''}"><button class="snip" data-open="${d.id}" data-page="${w.page}"><span class="pg">p. ${w.page + 1}</span><span class="sbody">${ch ? `<span class="chap">${esc(ch)}</span>` : ''}<span class="tx">${highlight(t, terms)}</span></span></button>${noSim ? '' : `<button class="cp cp2" data-sim="${d.id}|${w.i0}|${w.j}" title="Voir le passage équivalent dans les autres notices" aria-label="Voir dans les autres notices">Autres notices</button>`}<button class="cp" data-cp="${d.id}|${w.i0}|${w.j}" title="Copier ce passage avec sa source" aria-label="Copier ce passage">Copier</button></li>`;
 }
 function expNote(terms){
   return terms.filter(t => t.expanded).map(t => `<b>« ${esc(t.label)} »</b> inclut aussi : ${esc(t.shown.join(', '))}`).join(' ; ');
@@ -664,21 +814,24 @@ function renderSearch(){
   }
   const results = list.map(d => searchDoc(d, terms)).filter(r => r.hits.length).sort((a, b) => b.score - a.score);
   const pagesN = results.reduce((n, r) => n + r.hits.length, 0);
+  lastFail = false;
   const exp = expNote(terms);
   const fichesHtml = matchFiches().slice(0, 2).map(f => ficheHtml(f, list)).join('');
   const report = `<p class="report noprint">Cette réponse ne répond pas à votre question ? <button class="linkbtn" data-act="report">Copier la question pour la transmettre</button> à la personne qui gère l'outil, afin qu'elle l'ajoute.</p>`;
   if (!results.length){
-    main.innerHTML = fixNote(fixes) + fichesHtml + `<p class="none"><strong>Aucune notice ne contient ces mots.</strong><br>Essayez avec d'autres termes, ou retirez les filtres. Pour une expression exacte, mettez-la entre guillemets.</p>` + report;
+    lastFail = !fichesHtml;
+    main.innerHTML = fixNote(fixes) + fichesHtml + `<p class="none"><strong>Aucune notice ne contient ces mots.</strong><br>Les notices citent rarement une maladie par son nom : essayez la garantie (« ITT », « invalidité ») ou « questionnaire de santé ». Essayez avec d'autres termes, ou retirez les filtres. Pour une expression exacte, mettez-la entre guillemets.</p>` + report;
     return;
   }
   const full = results.filter(r => r.allPresent), part = results.filter(r => !r.allPresent);
+  if (terms.length > 1 && !full.length && !fichesHtml) lastFail = true;
   const multi = terms.length > 1;
   const summary = multi
     ? (full.length ? `${plural(full.length, 'notice contient', 'notices contiennent')} tous les mots` + (part.length ? `, ${plural(part.length, 'autre en contient', 'autres en contiennent')} une partie.` : '.') : `Aucune notice ne contient tous les mots. Voici celles qui en contiennent le plus.`)
     : `${plural(results.length, 'notice', 'notices')} sur ${list.length}, ${plural(pagesN, 'page concernée', 'pages concernées')}. Cliquez sur un passage pour ouvrir la page.`;
   main.innerHTML = fixNote(fixes) + fichesHtml + `<div class="sumrow"><p class="summary">${summary}</p>
     <div class="acts">${list.length > 1 ? '<button class="btn" data-act="compare-all">Comparer côte à côte</button>' : ''}</div></div>
-    ${exp ? `<p class="expand">${exp}.</p>` : ''}` +
+    ${state.gar ? `<p class="expand">Garantie choisie : <b>${esc(GARS.find(x => x[0] === state.gar)[1])}</b>. Seules les notices qui parlent de cette garantie sont gardées, et ses passages passent en premier.</p>` : ''}${exp ? `<p class="expand">${exp}.</p>` : ''}` +
     full.map(r => resultHtml(r, terms)).join('') +
     (part.length && full.length ? `<p class="divider">Notices qui contiennent seulement une partie des mots</p>` : '') +
     part.map(r => resultHtml(r, terms)).join('') + report;
@@ -739,7 +892,15 @@ function matchFiches(){
   const r = T();
   const toks = norm(r.qc || state.q).match(/[a-z0-9]+/g) || [];
   const ok = (q, tt) => q === tt || (q.length >= 4 && tt.startsWith(q)) || (tt.length >= 4 && q.startsWith(tt));
-  return FICHES.filter(f => f.t.some(set => set.every(tt => toks.some(q => ok(q, tt)))));
+  const meaningful = toks.filter(t => !STOP.has(t));
+  return FICHES.filter(f => {
+    const cov = new Set();
+    let hit = false;
+    f.t.forEach(set => { if (set.every(tt => toks.some(q => ok(q, tt)))){ hit = true; set.forEach(tt => toks.forEach(q => { if (ok(q, tt)) cov.add(q); })); } });
+    if (!hit) return false;
+    const n = meaningful.length || 1;
+    return [...cov].filter(q => !STOP.has(q)).length / n >= 0.5;
+  });
 }
 function glanceHtml(f, docs){
   const row = f.rows.find(r => Object.values(r.c).some(c => c.b)); if (!row) return '';
@@ -764,6 +925,18 @@ function ficheBody(f, docs){
     }).join('');
     return `<div class="frow fn" style="${cols}"><div class="fname"><b>${esc(d.name)}</b><span>${esc(d.assureur)}, ${esc(d.version)}</span>${badge(d)}</div>${cells}</div>`;
   }).join('');
+  if (f.rows.length > 4){
+    return docs.map(d => {
+      const cells = f.rows.map(r => {
+        const c = r.c[d.id]; if (!c) return '';
+        const bd = c.k ? kmap[c.k] : (c.b ? c.b.split(/:(.*)/s) : null);
+        const badgeH = bd ? `<div><span class="vb vb-${esc(bd[0])}">${esc(bd[1])}</span></div>` : '';
+        const pg = c.p.map(p => `<button class="pgl" data-open="${d.id}" data-page="${p - 1}" title="Ouvrir la page ${p}">p. ${p}</button>`).join(' ');
+        return `<div class="fc${c.abs ? ' abs' : ''}${c.k === 'cond' ? ' cond' : ''}"><div class="fl">${esc(r.l)}</div>${badgeH}<div>${esc(c.k === 'yes' ? c.v.replace(/^Oui\s*:\s*/, '') : c.v)}${pg ? ' ' + pg : ''}</div>${c.n ? `<div class="kn">Attention : ${esc(c.n)}</div>` : ''}</div>`;
+      }).join('');
+      return `<div class="fnc"><div class="fnh"><b>${esc(d.name)}</b><span>${esc(d.assureur)}, ${esc(d.version)}</span> ${badge(d)}</div><div class="fng">${cells}</div></div>`;
+    }).join('');
+  }
   return `<div class="ft"><div class="ftin">${head}${body}</div></div>`;
 }
 function ficheHtml(f, docs){
@@ -897,7 +1070,7 @@ function renderDiff(){
 function renderFilters(){
   const ass = [...new Set(DOCS.map(d => d.assureur))].sort((a, b) => a.localeCompare(b, 'fr'));
   $('#fAss').innerHTML = '<option value="">Tous les assureurs</option>' + ass.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
-  $('#fAss').value = state.ass; $('#fBase').value = state.base;
+  $('#fAss').value = state.ass; $('#fBase').value = state.base; $('#fGar').value = state.gar;
   const groups = {};
   DOCS.forEach(d => { (groups[d.produit + ' (' + d.assureur + ')'] = groups[d.produit + ' (' + d.assureur + ')'] || []).push(d); });
   $('#fClient').innerHTML = '<option value="">Toutes les notices</option>' + Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).map(g =>
@@ -910,6 +1083,7 @@ function renderChrome(){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
   $('#chips').hidden = state.tab !== 'search';
   $('#filters').hidden = !!state.client || state.tab === 'diff';
+  $('#garbox').hidden = state.tab !== 'search';
   const c = state.client ? byId(state.client) : null;
   $('#clientbar').classList.toggle('on', !!c);
   $('#clientHint').textContent = c ? `Recherche limitée à : ${fullName(c)}.` : 'Choisissez la notice du client : toutes les recherches se limitent à ce contrat.';
@@ -946,6 +1120,7 @@ function hashParams(){
   if (state.client) p.set('c', state.client);
   if (state.ass) p.set('a', state.ass);
   if (state.base) p.set('b', state.base);
+  if (state.gar) p.set('g', state.gar);
   if (state.mode === 'compare' && state.tab === 'search') p.set('m', 'compare');
   if (state.tab === 'diff'){ p.set('da', state.dA); p.set('db', state.dB); }
   return p.toString();
@@ -957,7 +1132,7 @@ function loadHash(){
     const t = p.get('t'); if (t === 'keys' || t === 'diff') state.tab = t;
     state.q = p.get('q') || ''; $('#q').value = state.q;
     const c = p.get('c'); if (c && byId(c)) state.client = c;
-    state.ass = p.get('a') || ''; state.base = p.get('b') || '';
+    state.ass = p.get('a') || ''; state.base = p.get('b') || ''; state.gar = GARS.some(x => x[0] === p.get('g')) ? p.get('g') : '';
     if (p.get('m') === 'compare') state.mode = 'compare';
     if (p.get('da') && byId(p.get('da'))) state.dA = p.get('da');
     if (p.get('db') && byId(p.get('db'))) state.dB = p.get('db');
@@ -997,21 +1172,82 @@ function copyText(text, msg){
 }
 function printPage(){ try { window.print(); } catch (e) { toast('Impression bloquée ici : utilisez Ctrl+P (ou Cmd+P).'); } }
 
+/* ---------- Suggestions ---------- */
+let SUG = [];
+const SYNKEYS = SYN.flatMap(g => g.k);
+function suggestions(v){
+  const m = v.match(/(\S+)$/);
+  if (!m || /\s$/.test(v)) return [];
+  const tok = norm(m[1]); if (tok.length < 3) return [];
+  const base = v.slice(0, v.length - m[1].length);
+  const out = [], seen = new Set([norm(v.trim())]);
+  THEMES.forEach(([l, q]) => { if (out.length < 3 && (norm(l).includes(tok) || norm(q).includes(tok)) && !seen.has(norm(q))){ seen.add(norm(q)); out.push({kind: 'Question', label: l, q}); } });
+  let n = 0;
+  for (const k of SYNKEYS){ const nk = norm(k); if (n >= 3) break; if (nk.startsWith(tok) && nk !== tok && !seen.has(nk)){ seen.add(nk); n++; out.push({kind: 'Terme', label: k, q: base + k}); } }
+  const vs = []; for (const w of VOCLIST){ if (w.startsWith(tok) && w !== tok && VOC.get(w) >= 3 && !seen.has(w)) vs.push(w); }
+  vs.sort((a, b) => VOC.get(b) - VOC.get(a)).slice(0, 3).forEach(w => { const lab = DISP.get(w) || w; out.push({kind: 'Dans les notices', label: lab, q: base + lab}); });
+  return out.slice(0, 8);
+}
+function showSugg(v){
+  const ul = $('#sugg'); SUG = suggestions(v);
+  ul.hidden = !SUG.length;
+  ul.innerHTML = SUG.map((s, i) => `<li><button type="button" role="option" data-sugg="${i}"><span>${esc(s.label)}</span><small>${esc(s.kind)}</small></button></li>`).join('');
+}
+function hideSugg(){ $('#sugg').hidden = true; }
+$('#sugg').addEventListener('mousedown', e => e.preventDefault());
+$('#q').addEventListener('blur', () => setTimeout(hideSugg, 120));
+
+/* ---------- Même passage dans les autres notices ---------- */
+function wset(t){ return new Set(norm(t).match(/[a-z]{4,}/g) || []); }
+function jacc(A, B){ if (!A.size || !B.size) return 0; let i = 0; const [s, l] = A.size < B.size ? [A, B] : [B, A]; s.forEach(x => { if (l.has(x)) i++; }); return i < 5 ? 0 : i / Math.sqrt(A.size * B.size); }
+function similarIn(d, text){
+  const A = wset(text), us = splitPassages(d);
+  us.forEach(u => { if (!u.ws) u.ws = wset(u.t); });
+  let best = null;
+  for (let i = 0; i < us.length; i++){
+    let ws = new Set(), len = 0;
+    for (let j = i; j < Math.min(us.length, i + 4) && us[j].page === us[i].page; j++){
+      len += us[j].t.length; if (len > text.length * 1.6 + 200) break;
+      us[j].ws.forEach(x => ws.add(x));
+      if (len < Math.min(text.length * 0.4, 160)) continue;
+      const sc = jacc(A, ws);
+      if (!best || sc > best.sc) best = {i0: i, j, page: us[i].page - 1, sc};
+    }
+  }
+  return best && best.sc >= 0.3 ? best : null;
+}
+function openSim(id, a, b){
+  const src = byId(id), us = splitPassages(src), text = winText(us, +a, +b), terms = T().terms;
+  const others = DOCS.filter(d => d.id !== id);
+  const found = others.map(d => ({d, w: similarIn(d, text)}));
+  const here = {i0: +a, j: +b, page: us[+a].page - 1};
+  $('#simSub').textContent = 'Point de départ : ' + fullName(src) + ', p. ' + (here.page + 1);
+  const col = (d, w) => `<div class="col"><h3>${esc(d.name)}</h3><div class="meta">${esc(d.assureur)}, version ${esc(d.version)} ${badge(d)}</div>` + (w ? `<ol class="snips">${snItem(d, w, terms, true)}</ol>` : '<p class="muted">Aucun passage équivalent trouvé dans cette notice.</p>') + '</div>';
+  $('#simBody').innerHTML = `<div class="simwrap"><p class="hint">Passage de départ, puis le passage le plus proche dans chacune des autres notices. Vérifiez toujours la page avant de répondre à un client.</p><div class="cmp">${col(src, here)}${found.map(x => col(x.d, x.w)).join('')}</div></div>`;
+  $('#sim').hidden = false; document.body.classList.add('noscroll'); $('#simClose').focus();
+}
+function closeSim(){ $('#sim').hidden = true; document.body.classList.remove('noscroll'); }
+$('#simClose').addEventListener('click', closeSim);
+
 /* ---------- Événements ---------- */
 let deb;
 $('#q').addEventListener('input', e => {
   clearTimeout(deb);
-  deb = setTimeout(() => { state.q = e.target.value; state.dLimit = 40; renderLight(); }, 90);
+  deb = setTimeout(() => { state.q = e.target.value; state.dLimit = 40; renderLight(); scheduleLog(); }, 90);
+  showSugg(e.target.value);
   $('#clear').hidden = !e.target.value; $('#kbd').hidden = !!e.target.value;
 });
 $('#clear').addEventListener('click', () => { $('#q').value = ''; state.q = ''; renderLight(); $('#q').focus(); });
 $('#fAss').addEventListener('change', e => { state.ass = e.target.value; renderLight(); });
 $('#fBase').addEventListener('change', e => { state.base = e.target.value; renderLight(); });
+$('#fGar').addEventListener('change', e => { state.gar = e.target.value; renderLight(); });
 $('#fClient').addEventListener('change', e => { state.client = e.target.value; state.sel.clear(); state.mode = 'search'; renderLight(); });
 $('#btnLink').addEventListener('click', () => copyText(shareLink(), 'Lien copié. Collez-le dans un mail ou un message.'));
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-q],[data-open],[data-act],[data-goto],[data-tab],[data-cp],[data-df],[data-cpfiche]');
+  const t = e.target.closest('[data-sugg],[data-sim],[data-q],[data-open],[data-act],[data-goto],[data-tab],[data-cp],[data-df],[data-cpfiche]');
   if (!t) return;
+  if (t.dataset.sugg !== undefined){ const s = SUG[+t.dataset.sugg]; if (s){ state.q = s.q; $('#q').value = s.q; state.mode = 'search'; hideSugg(); renderLight(); scheduleLog(); } return; }
+  if (t.dataset.sim){ const [i, a, b] = t.dataset.sim.split('|'); openSim(i, a, b); return; }
   if (t.dataset.tab){ state.tab = t.dataset.tab; state.mode = 'search'; renderLight(); return; }
   if (t.dataset.cpfiche){ const f = FICHES.find(x => x.id === t.dataset.cpfiche); copyText(ficheText(f, filtered()), 'Copié : la réponse avec ses pages.'); return; }
   if (t.dataset.q !== undefined){
@@ -1019,7 +1255,7 @@ document.addEventListener('click', e => {
     state.q = same ? '' : t.dataset.q; $('#q').value = state.q; state.mode = 'search'; renderLight();
   } else if (t.dataset.cp){
     const [id, a, b] = t.dataset.cp.split('|'); const d = byId(id); const us = splitPassages(d);
-    copyText(winText(us, +a, +b) + '\n\nSource : ' + fullName(d) + ', p. ' + us[+a].page, 'Copié : passage et source.');
+    const chp = chapterAt(d, us[+a].page, us[+a].off); copyText(winText(us, +a, +b) + '\n\nSource : ' + fullName(d) + ', p. ' + us[+a].page + (chp ? ' (' + chp + ')' : ''), 'Copié : passage et source.');
   } else if (t.dataset.open){ openReader(t.dataset.open, t.dataset.page ? +t.dataset.page : 0); }
   else if (t.dataset.goto !== undefined){ gotoPage(+t.dataset.goto); }
   else if (t.dataset.df){ state.dFilter = t.dataset.df; state.dLimit = 40; renderLight(); }
@@ -1028,6 +1264,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'clearsel'){ state.sel.clear(); renderLight(); }
   else if (t.dataset.act === 'print'){ printPage(); }
   else if (t.dataset.act === 'report'){ copyText('Question à ajouter dans l\'outil de recherche des notices : « ' + state.q + ' »' + (state.client ? ' (contrat : ' + fullName(byId(state.client)) + ')' : '') + '\nLien : ' + shareLink(), 'Copié : collez-le dans un message à la personne qui gère l\'outil.'); }
+  else if (t.dataset.act === 'logcopy'){ copyText('Recherches sans bon résultat dans l\'outil des notices :\n' + logGet().map(x => '- ' + x.q).join('\n'), 'Copié : la liste des recherches.'); }
+  else if (t.dataset.act === 'logclear'){ logSet([]); renderFoot(); }
   else if (t.dataset.act === 'swap'){ const x = state.dA; state.dA = state.dB; state.dB = x; renderLight(); }
   else if (t.dataset.act === 'more'){ state.dLimit += 60; renderLight(); }
 });
@@ -1054,15 +1292,33 @@ $('#rCopy').addEventListener('click', () => {
 });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
-  if (e.key === 'Escape' && reader) closeReader();
+  if (e.key === 'Escape' && !$('#sim').hidden) closeSim();
+  else if (e.key === 'Escape' && !$('#sugg').hidden) hideSugg();
+  else if (e.key === 'Escape' && reader) closeReader();
   else if (reader && !typing){ if (e.key === 'ArrowRight') gotoPage(reader.page + 1); if (e.key === 'ArrowLeft') gotoPage(reader.page - 1); }
   else if (e.key === '/' && !typing && !reader){ e.preventDefault(); $('#q').focus(); }
 });
 window.addEventListener('hashchange', () => { const h = (location.hash || '').replace(/^#/, ''); if (h !== hashParams()){ loadHash(); render(); } });
 
-$('#foot').textContent = 'Cet outil retrouve l\'information dans les notices d\'information. Les garanties, franchises et options applicables à un client figurent dans son certificat d\'adhésion. Notices intégrées le 29 septembre 2026.';
+const LOGKEY = 'notices_recherches_ratees_v1';
+function logGet(){ try { return JSON.parse(localStorage.getItem(LOGKEY) || '[]'); } catch (e) { return []; } }
+function logSet(a){ try { localStorage.setItem(LOGKEY, JSON.stringify(a.slice(-200))); } catch (e) {} }
+const FOOTTXT = 'Cet outil retrouve l\'information dans les notices d\'information. Les garanties, franchises et options applicables à un client figurent dans son certificat d\'adhésion. Notices intégrées le 29 septembre 2026.';
+function renderFoot(){
+  const n = logGet().length;
+  $('#foot').innerHTML = esc(FOOTTXT) + (n ? `<br><span class="noprint">${plural(n, 'recherche sans bon résultat est gardée', 'recherches sans bon résultat sont gardées')} sur cet ordinateur : <button class="linkbtn" data-act="logcopy">Copier la liste pour la transmettre</button> · <button class="linkbtn" data-act="logclear">Effacer</button></span>` : '');
+}
+let logT;
+function scheduleLog(){
+  clearTimeout(logT);
+  logT = setTimeout(() => {
+    const q = state.q.trim();
+    if (state.tab === 'search' && q.length >= 3 && lastFail){ const a = logGet(); if (!a.some(x => x.q === q)){ a.push({q, t: Date.now()}); logSet(a); renderFoot(); } }
+  }, 1800);
+}
 loadHash();
 render();
+renderFoot();
 if (window.matchMedia && matchMedia('(hover:hover)').matches) $('#q').focus();
 })();
 </script>
