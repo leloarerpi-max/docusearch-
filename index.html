@@ -45,6 +45,19 @@ button{cursor:pointer}
 .clientbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .clientbar label{font-weight:600}
 .clientbar select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);max-width:100%}
+.mine{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mine .mhead{display:none}.mine .mhead{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.mine .mnote{font-size:12.5px;line-height:1.45;color:var(--muted);margin:8px 0 0}
+.mine .mon{background:#E6F4F1;border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.mine .mon b{color:var(--accent)}
+.mine .mbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mine button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;color:var(--ink)}
+.mine button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.mine .mpanel{margin-top:10px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.mine .mg{font-weight:600;font-size:13px;margin:8px 0 4px;display:flex;align-items:center;gap:6px}
+.mine label.mi{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35;padding:3px 0 3px 22px;cursor:pointer}
+.mine label.mi input,.mine .mg input{margin-top:2px}
+.unan{background:#FFF6D6;border:1px solid #E8D48A;border-radius:8px;padding:10px 14px;color:#4A3A00;margin-top:12px}.unan p{margin:0 0 4px}.unan summary{cursor:pointer;font-weight:600}
 .clientbar .hintc{color:var(--muted);font-size:13.5px}
 .clientbar.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .tabs{display:flex;gap:4px;margin:18px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -331,6 +344,7 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
       </div>
       <ul id="sugg" class="sugg" role="listbox" aria-label="Suggestions" hidden></ul>
     </div>
+    <div class="mine" id="mine" style="margin-top:0;padding-top:0;border-top:0"></div>
     <div>
       <div class="slabel">Recherches rapides</div>
       <div class="chips" id="chips" aria-label="Recherches rapides"></div>
@@ -360,6 +374,7 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
     <div class="clientbar" id="clientbar">
       <label for="fClient">Contrat du client</label>
       <select id="fClient" aria-label="Contrat du client"></select>
+      <label class="wide" id="wideBox" hidden style="display:none;margin-top:10px;font-weight:500;font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--ink)"><input type="checkbox" id="wide"> Chercher aussi dans toutes les autres notices</label>
       <span class="hintc" id="clientHint">Choisissez la notice du client : toutes les recherches se limitent à ce contrat.</span>
     </div>
   </aside>
@@ -562,7 +577,12 @@ DOCS.forEach(d => {
   d._meta = norm([d.name, d.assureur, d.base, d.version, d.ref, d.produit].join(' | '));
 });
 const byId = id => DOCS.find(d => d.id === id);
-const state = {q: '', ass: '', base: '', client: '', tab: 'search', mode: 'search', sel: new Set(), dA: 'meros_crd', dB: 'meros_ci', dFilter: 'mod', dLimit: 40, hl: false, gar: ''};
+const MINEKEY = 'notices_mes_notices_v1';
+function mineLoad(){ try { return new Set((JSON.parse(localStorage.getItem(MINEKEY) || '[]') || []).filter(id => DOCS.some(d => d.id === id))); } catch (e) { return new Set(); } }
+function mineSave(){ try { localStorage.setItem(MINEKEY, JSON.stringify([...state.mine])); } catch (e) {} }
+function mineActive(){ return state.mine.size > 0 && state.mine.size < DOCS.length; }
+function scopeDocs(){ return mineActive() ? DOCS.filter(d => state.mine.has(d.id)) : DOCS; }
+const state = {q: '', ass: '', base: '', client: '', tab: 'search', mode: 'search', sel: new Set(), dA: 'meros_crd', dB: 'meros_ci', dFilter: 'mod', dLimit: 40, hl: false, gar: '', wide: false, mine: new Set(), mineOpen: false};
 
 /* ---------- Fautes de frappe ---------- */
 const VOC = new Map(), DISP = new Map();
@@ -772,8 +792,8 @@ function searchDoc(d, terms){
   return {doc: d, allPresent, found, missing, total: terms.length, hits, wins, score};
 }
 function filtered(){
-  if (state.client){ const c = byId(state.client); return c ? [c] : []; }
-  return DOCS.filter(d => (!state.ass || d.assureur === state.ass) && (!state.base || d.base === state.base));
+  if (state.client){ const c = byId(state.client); if (!c) return []; return state.wide ? [c].concat(DOCS.filter(d => d.id !== c.id)) : [c]; }
+  return scopeDocs().filter(d => (!state.ass || d.assureur === state.ass) && (!state.base || d.base === state.base));
 }
 const fullName = d => d.name + ' (' + d.assureur + ', ' + d.version + ')';
 const today = () => new Date().toLocaleDateString('fr-FR');
@@ -893,8 +913,8 @@ function keyTable(rows, docs){
 function unanalysed(list, none){
   if (!list.length) return '';
   const names = list.map(d => esc(d.name + ', ' + d.version)).join(' ; ');
-  const head = none ? 'Pas encore de tableau pour cette ou ces notices.' : plural(list.length, 'autre notice n\'est pas encore dans ce tableau', 'autres notices ne sont pas encore dans ce tableau') + '.';
-  return `<details class="knote unan"><summary>${head} Voir lesquelles</summary><p>${names}.</p><p>Pour elles, utilisez la recherche : les passages et les pages sont disponibles.</p></details>`;
+  const head = none ? 'Pas encore de tableau pour cette ou ces notices.' : plural(list.length, 'autre notice n\'est pas dans ce tableau', 'autres notices ne sont pas dans ce tableau') + '.';
+  return `<div class="knote unan"><p><strong>${head}</strong> Leurs passages et leurs pages figurent dans les résultats juste en dessous.</p><details><summary>Voir lesquelles</summary><p>${names}.</p></details></div>`;
 }
 function matchFiches(){
   const r = T();
@@ -1089,14 +1109,33 @@ function renderFilters(){
   const pages = DOCS.reduce((n, d) => n + d.pages.length, 0);
   $('#count').textContent = plural(DOCS.length, 'notice', 'notices') + ', ' + plural(ass.length, 'assureur', 'assureurs') + ', ' + pages + ' pages';
 }
+function renderMine(){
+  const el = $('#mine'); if (!el) return;
+  const act = mineActive();
+  let h = '<div class="mhead">Mes notices</div>';
+  if (act) h += `<div class="mon"><b>Recherche limitée à vos ${state.mine.size} notices</b> sur ${DOCS.length}.<div class="mbtns"><button data-m="edit">Modifier</button><button data-m="all">Tout afficher</button></div></div>`;
+  else h += `<div class="mbtns" style="margin-top:0"><button class="pri" data-m="edit">Choisir mes notices</button></div><p class="mnote">Pour ne chercher que dans certaines notices (par exemple celles de Generali). Votre choix est enregistré sur cet ordinateur.</p>`;
+  if (state.mineOpen){
+    const byA = {};
+    DOCS.forEach(d => { (byA[d.assureur] = byA[d.assureur] || []).push(d); });
+    h += '<div class="mpanel">' + Object.keys(byA).sort((a, b) => a.localeCompare(b, 'fr')).map(a => {
+      const l = byA[a], n = l.filter(d => state.mine.has(d.id)).length;
+      return `<div class="mg"><input type="checkbox" data-mass="${esc(a)}" id="ma_${esc(a)}"${n === l.length ? ' checked' : ''} aria-label="Tout ${esc(a)}"><label for="ma_${esc(a)}">${esc(a)} (${n}/${l.length})</label></div>` +
+        l.map(d => `<label class="mi"><input type="checkbox" data-mdoc="${d.id}"${state.mine.has(d.id) ? ' checked' : ''}><span>${esc(d.name + ', ' + d.version)}</span></label>`).join('');
+    }).join('') + '</div><div class="mbtns"><button data-m="none">Tout décocher</button><button class="pri" data-m="close">Terminer</button></div>';
+  }
+  el.innerHTML = h;
+}
 function renderChrome(){
+  { const m = $('#mine'); if (m) m.hidden = !!state.client; }
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
   $('#chips').hidden = state.tab !== 'search';
   $('#filters').hidden = !!state.client || state.tab === 'diff';
   $('#garbox').hidden = state.tab !== 'search';
   const c = state.client ? byId(state.client) : null;
   $('#clientbar').classList.toggle('on', !!c);
-  $('#clientHint').textContent = c ? `Recherche limitée à : ${fullName(c)}.` : 'Choisissez la notice du client : toutes les recherches se limitent à ce contrat.';
+  const wb = $('#wideBox'); wb.hidden = !c; wb.style.display = c ? 'block' : 'none'; $('#wide').checked = state.wide;
+  $('#clientHint').textContent = c ? (state.wide ? `Recherche dans toutes les notices. Contrat du client : ${fullName(c)}.` : `Recherche limitée à : ${fullName(c)}.`) : 'Choisissez la notice du client : toutes les recherches se limitent à ce contrat.';
   $('#clear').hidden = !state.q; $('#kbd').hidden = !!state.q;
   const cur = state.q.trim();
   $('#chips').innerHTML = THEMES.map(([l, q]) => `<button class="chip${cur === q ? ' on' : ''}" data-q='${esc(q)}'>${esc(l)}</button>`).join('');
@@ -1128,6 +1167,7 @@ function hashParams(){
   if (state.tab !== 'search') p.set('t', state.tab);
   if (state.q) p.set('q', state.q);
   if (state.client) p.set('c', state.client);
+  if (state.client && state.wide) p.set('w', '1');
   if (state.ass) p.set('a', state.ass);
   if (state.base) p.set('b', state.base);
   if (state.gar) p.set('g', state.gar);
@@ -1142,6 +1182,7 @@ function loadHash(){
     const t = p.get('t'); if (t === 'keys' || t === 'diff') state.tab = t;
     state.q = p.get('q') || ''; $('#q').value = state.q;
     const c = p.get('c'); if (c && byId(c)) state.client = c;
+    state.wide = !!state.client && p.get('w') === '1';
     state.ass = p.get('a') || ''; state.base = p.get('b') || ''; state.gar = GARS.some(x => x[0] === p.get('g')) ? p.get('g') : '';
     if (p.get('m') === 'compare') state.mode = 'compare';
     if (p.get('da') && byId(p.get('da'))) state.dA = p.get('da');
@@ -1228,7 +1269,7 @@ function similarIn(d, text){
 }
 function openSim(id, a, b){
   const src = byId(id), us = splitPassages(src), text = winText(us, +a, +b), terms = T().terms;
-  const others = DOCS.filter(d => d.id !== id);
+  const others = scopeDocs().filter(d => d.id !== id);
   const found = others.map(d => ({d, w: similarIn(d, text)}));
   const here = {i0: +a, j: +b, page: us[+a].page - 1};
   $('#simSub').textContent = 'Point de départ : ' + fullName(src) + ', p. ' + (here.page + 1);
@@ -1251,7 +1292,8 @@ $('#clear').addEventListener('click', () => { $('#q').value = ''; state.q = ''; 
 $('#fAss').addEventListener('change', e => { state.ass = e.target.value; renderLight(); });
 $('#fBase').addEventListener('change', e => { state.base = e.target.value; renderLight(); });
 $('#fGar').addEventListener('change', e => { state.gar = e.target.value; renderLight(); });
-$('#fClient').addEventListener('change', e => { state.client = e.target.value; state.sel.clear(); state.mode = 'search'; renderLight(); });
+$('#wide').addEventListener('change', e => { state.wide = e.target.checked; state.sel.clear(); state.mode = 'search'; renderLight(); });
+$('#fClient').addEventListener('change', e => { state.client = e.target.value; state.wide = false; state.sel.clear(); state.mode = 'search'; renderLight(); });
 $('#btnLink').addEventListener('click', () => copyText(shareLink(), 'Lien copié. Collez-le dans un mail ou un message.'));
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-sugg],[data-sim],[data-q],[data-open],[data-act],[data-goto],[data-tab],[data-cp],[data-df],[data-cpfiche]');
@@ -1326,8 +1368,25 @@ function scheduleLog(){
     if (state.tab === 'search' && q.length >= 3 && lastFail){ const a = logGet(); if (!a.some(x => x.q === q)){ a.push({q, t: Date.now()}); logSet(a); renderFoot(); } }
   }, 1800);
 }
+state.mine = mineLoad();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b || !b.closest('#mine')) return;
+  const a = b.dataset.m;
+  if (a === 'edit') state.mineOpen = true;
+  else if (a === 'close') state.mineOpen = false;
+  else if (a === 'all'){ state.mine = new Set(); state.mineOpen = false; mineSave(); }
+  else if (a === 'none'){ state.mine = new Set(); mineSave(); }
+  renderMine(); renderLight();
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.closest || !t.closest('#mine')) return;
+  if (t.dataset.mdoc){ t.checked ? state.mine.add(t.dataset.mdoc) : state.mine.delete(t.dataset.mdoc); }
+  else if (t.dataset.mass){ DOCS.filter(d => d.assureur === t.dataset.mass).forEach(d => t.checked ? state.mine.add(d.id) : state.mine.delete(d.id)); }
+  else return;
+  state.sel.clear(); mineSave(); renderMine(); renderLight();
+});
 loadHash();
-render();
+render(); renderMine();
 renderFoot();
 if (window.matchMedia && matchMedia('(hover:hover)').matches) $('#q').focus();
 })();
