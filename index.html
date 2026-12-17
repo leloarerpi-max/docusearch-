@@ -198,6 +198,7 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 .ai .aihead strong{flex:1;min-width:180px;font-weight:600}
 .btn.primary{background:#064E3B;color:#fff;border-color:#064E3B}
 .ai .aibadge{background:#064E3B;color:#fff;border-radius:999px;font:600 12px/1 var(--sans);padding:5px 10px}
+.ai .aiauto{display:flex;gap:8px;align-items:center;font:13.5px/1.4 var(--sans);margin:10px 0 0;color:var(--muted)}
 .ai .aitext{white-space:pre-wrap;font:16px/1.6 var(--sans);margin:12px 0 0}
 .ai .ainote{font:13px/1.45 var(--sans);color:var(--muted);margin:10px 0 0}
 @media print{.ai .btn,.ai .linkbtn{display:none}}
@@ -441,7 +442,9 @@ ins{background:var(--ins);color:var(--ins-ink);text-decoration:none;font-weight:
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const APP_URL = 'https://claude.ai/artifact/ESqboM8HiK5trpYTNwW8EU';
 const plural = (n, a, b) => n + ' ' + (n > 1 ? b : a);
 
 /* ---------- Texte : normalisation et recherche par mots ---------- */
@@ -863,6 +866,7 @@ function fixNote(fixes){
 }
 function renderSearch(){
   const main = $('#main');
+  setTimeout(aiSchedule, 0);
   const {terms, fixes} = T();
   const list = filtered();
   if (state.mode === 'compare') return renderCompare(terms, fixes);
@@ -903,54 +907,85 @@ function renderSearch(){
 /* ---------- Demander à Claude (compte Claude Entreprise de la personne) ---------- */
 let SAMPLE = null, ai = {key: '', status: 'idle', text: '', ctl: null};
 try { if (window.claude && claude.use) claude.use('sample').then(f => { SAMPLE = f || null; if (SAMPLE && state.q && state.mode === 'search') renderMain(); }).catch(() => {}); } catch (e) {}
+const AUTO_KEY = 'notices_ai_auto_v1', AIOK_KEY = 'notices_ai_ok_v1';
+function aiOk(){ try { return localStorage.getItem(AIOK_KEY) === '1'; } catch (e) { return false; } }
+function aiOkSet(v){ try { localStorage.setItem(AIOK_KEY, v ? '1' : '0'); } catch (e) {} }
+function aiAuto(){ try { return localStorage.getItem(AUTO_KEY) !== '0'; } catch (e) { return true; } }
+let aiTimer = null;
+function aiSchedule(){
+  clearTimeout(aiTimer);
+  if (!SAMPLE || !aiAuto() || !aiOk() || state.mode !== 'search') return;
+  const q = state.q.trim(); if (q.length < 4) return;
+  if (ai.key === aiKey() && ai.status !== 'idle') return;
+  aiTimer = setTimeout(() => { if (state.q.trim() === q && !(ai.key === aiKey() && ai.status !== 'idle')) aiAsk(); }, 1500);
+}
 function aiKey(){ return [state.q, state.client, state.wide ? 1 : 0, state.gar, state.ass, state.base, [...state.mine].join(',')].join('|'); }
 function aiBoxHtml(){
-  if (!SAMPLE) return '';
+  if (!SAMPLE) return '<p class="ainote aioff noprint">Le bouton « Demander à Claude » apparaît quand le site est ouvert depuis son lien claude.ai, avec un compte Claude Entreprise. Il est absent ici.</p>';
   const k = aiKey(), cur = ai.key === k;
   if (cur && (ai.status === 'run' || ai.status === 'done' || ai.status === 'err')){
     const head = ai.status === 'run' ? 'Claude analyse les notices…' : ai.status === 'err' ? 'Claude n\'a pas pu répondre' : 'Réponse de Claude';
     return `<section class="ai"><div class="aihead"><span class="aibadge">Claude</span><strong>${head}</strong>${ai.status === 'run' ? '<button class="linkbtn" data-act="aistop">Arrêter</button>' : '<button class="linkbtn" data-act="aiask">Relancer</button>'}</div>
-      <div class="aitext" id="aiText">${esc(ai.text)}</div>
+      <div class="aitext" id="aiText">${ai.status === 'done' ? citeHtml(ai.text) : esc(ai.text)}</div>
+      <label class="aiauto"><input type="checkbox" data-act="aiauto" ${aiAuto() ? 'checked' : ''}> Répondre automatiquement à chaque recherche</label>
       ${ai.status === 'done' ? '<p class="ainote">Réponse générée à partir des passages trouvés par la recherche. Vérifiez toujours dans la notice (cliquez sur un passage pour ouvrir la page) avant de répondre à un client.</p>' : ''}</section>`;
   }
   return `<section class="ai"><div class="aihead"><span class="aibadge">Claude</span><strong>Une réponse rédigée à partir des notices ?</strong><button class="btn primary" data-act="aiask">Demander à Claude</button></div>
+    <label class="aiauto"><input type="checkbox" data-act="aiauto" ${aiAuto() ? 'checked' : ''}> Répondre automatiquement à chaque recherche</label>
     <p class="ainote">Claude lit les passages trouvés ci-dessous et répond à votre question, avec la notice et la page. N'indiquez aucun nom de client dans la question.</p></section>`;
 }
+function citeHtml(txt){
+  const labs = ai.labels || {};
+  return esc(txt).replace(/\(([^()]{2,160}?),\s*p\.\s*(\d+)([^()]{0,40})\)/g, (m, name, p1, more) => {
+    const n = norm(name.replace(/&#39;/g, "'").replace(/&amp;/g, '&')).replace(/\s+/g, ' ').trim();
+    let id = labs[n];
+    if (!id){ const c = Object.keys(labs).filter(k => n.startsWith(k) || k.startsWith(n)).sort((a, b) => b.length - a.length); if (c.length) id = labs[c[0]]; }
+    if (!id) return m;
+    return `(<button class="linkbtn" data-open="${id}" data-page="${+p1 - 1}" title="Ouvrir la page">${name}, p. ${p1}${more}</button>)`;
+  });
+}
+function aiLabel(d){ return DOCS.filter(x => x.name === d.name).length > 1 ? d.name + ' ' + d.version : d.name; }
 function aiContext(){
   const {terms} = T(), list = filtered();
   const results = list.map(d => searchDoc(d, terms)).filter(r => r.hits.length).sort((a, b) => (b.allPresent - a.allPresent) || b.score - a.score).slice(0, 8);
-  let out = '';
+  const parts = [], labels = {};
   const fiches = matchFiches().slice(0, 2);
   for (const f of fiches){
-    out += `\n### Tableau de synthèse : ${f.title}\n`;
+    let out = `\n### Tableau de synthèse : ${f.title}\n`;
     for (const row of f.rows){
-      const cells = list.filter(d => row.c && row.c[d.id]).map(d => `- ${d.name} (${d.assureur}) : ${row.c[d.id].v}${row.c[d.id].p ? ' [p. ' + [].concat(row.c[d.id].p).join(', ') + ']' : ''}`);
+      const cells = list.filter(d => row.c && row.c[d.id]).map(d => { const c = row.c[d.id]; labels[norm(aiLabel(d))] = d.id; return `- ${aiLabel(d)} (${d.assureur}) : ${c.v}${c.n ? ' — Attention : ' + c.n : ''}${c.p && [].concat(c.p).length ? ' [p. ' + [].concat(c.p).join(', ') + ']' : ''}`; });
       if (cells.length) out += `${row.l}\n${cells.join('\n')}\n`;
     }
+    parts.push(out);
   }
   for (const r of results){
     const d = r.doc, us = splitPassages(d);
-    out += `\n### ${d.name} (${d.assureur}, base ${baseTxt(d)}, version ${d.version})\n`;
-    for (const w of r.wins.slice(0, 2)){
-      out += `[page ${w.page + 1}] ${winText(us, w.i0, w.j).slice(0, 900)}\n`;
-    }
+    labels[norm(aiLabel(d))] = d.id;
+    let out = `\n### ${aiLabel(d)} (${d.assureur}, base ${baseTxt(d)}, version ${d.version})\n`;
+    for (const w of r.wins.slice(0, 2)) out += `[page ${w.page + 1}] ${winText(us, w.i0, w.j).slice(0, 900)}\n`;
+    parts.push(out);
   }
-  return out.slice(0, 16000);
+  let ctx = '';
+  for (const p of parts){ if (ctx.length + p.length > 30000) break; ctx += p; }
+  ai.labels = labels;
+  return ctx;
 }
 async function aiAsk(){
   if (!SAMPLE) return;
   const q = state.q.trim(); if (!q) return;
   const ctx = aiContext();
   if (!ctx.trim()){ toast('Aucun passage à analyser pour cette recherche.'); return; }
+  const labels = ai.labels;
   if (ai.ctl) ai.ctl.abort();
-  ai = {key: aiKey(), status: 'run', text: '', ctl: new AbortController()};
+  ai = {key: aiKey(), status: 'run', text: '', ctl: new AbortController(), labels};
   renderMain();
   const prompt = `Tu aides un gestionnaire de contrats d'assurance emprunteur (assurance de prêt) à répondre à une question en t'appuyant UNIQUEMENT sur les extraits de notices d'information ci-dessous.
 
 Règles :
 - Réponds en français, de façon courte et claire (10 lignes maximum), en texte simple sans titres ni tableaux markdown.
 - Commence par la réponse directe (oui / non / ça dépend), puis précise par notice quand les notices diffèrent.
-- Cite toujours la notice et la page, par exemple (Spiti CRD, p. 4).
+- Cite toujours la notice et la page entre parenthèses, en reprenant exactement le nom de la notice tel qu'il est écrit après « ### », par exemple (Spiti Emprunteur CRD, p. 4). Une seule page par parenthèse.
+- Les mentions « Attention » des tableaux de synthèse sont importantes : reprends-les si elles concernent la question.
 - N'invente rien. Si les extraits ne répondent pas à la question ou n'en parlent pas, dis-le clairement et dis quelles notices n'en parlent pas.
 - Ne donne pas de conseil juridique ; rappelle de vérifier dans la notice si c'est ambigu.
 - Vocabulaire : « Lemoine » désigne les dossiers sans questionnaire de santé (article L.113-2-1 du Code des assurances : en général capital assuré inférieur ou égal à 200 000 € par assuré et prêt terminé avant le 60e anniversaire). Les notices disent rarement « Lemoine » : elles parlent de L.113-2-1, de 200 000 € ou du 60e anniversaire.
@@ -961,11 +996,11 @@ Extraits des notices :
 ${ctx}`;
   try {
     const r = await SAMPLE(prompt, {signal: ai.ctl.signal, cache: false, modelTier: 'default', onText: ({text}) => { ai.text = text; const el = document.getElementById('aiText'); if (el) el.textContent = text; }});
-    ai.text = r.text || ai.text; ai.status = 'done';
+    ai.text = r.text || ai.text; ai.status = 'done'; aiOkSet(true);
   } catch (e){
     if (e && e.name === 'AbortError'){ ai.status = 'err'; ai.text = ai.text || 'Arrêté.'; }
     else if (e && e.code === 'rate_limited'){ ai.status = 'err'; ai.text = 'Trop de demandes pour le moment : réessayez dans une minute.'; }
-    else if (e && e.code === 'not_granted'){ ai.status = 'err'; ai.text = 'Accès à Claude refusé. Acceptez la demande de Claude, ou réessayez.'; }
+    else if (e && e.code === 'not_granted'){ aiOkSet(false); ai.status = 'err'; ai.text = 'Accès à Claude refusé. Acceptez la demande de Claude, ou réessayez.'; }
     else { ai.status = 'err'; ai.text = (e && e.message) || 'Erreur inattendue. Réessayez.'; }
   }
   if (ai.key === aiKey()) renderMain();
@@ -1354,7 +1389,10 @@ function copyText(text, msg){
   const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copie impossible : sélectionnez le texte à la main.'); } ta.remove(); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
-function printPage(){ try { window.print(); } catch (e) { toast('Impression bloquée ici : utilisez Ctrl+P (ou Cmd+P).'); } }
+function printPage(){
+  if (IN_FRAME){ toast('L\'impression est bloquée dans Claude : utilisez « Copier », puis collez dans Word ou un mail.'); return; }
+  try { window.print(); } catch (e) { toast('Impression bloquée ici : utilisez Ctrl+P (ou Cmd+P).'); }
+}
 
 /* ---------- Suggestions ---------- */
 let SUG = [];
@@ -1427,7 +1465,10 @@ $('#fBase').addEventListener('change', e => { state.base = e.target.value; rende
 $('#fGar').addEventListener('change', e => { state.gar = e.target.value; renderLight(); });
 $('#wide').addEventListener('change', e => { state.wide = e.target.checked; state.sel.clear(); state.mode = 'search'; renderLight(); });
 $('#fClient').addEventListener('change', e => { state.client = e.target.value; state.wide = false; state.sel.clear(); state.mode = 'search'; renderLight(); });
-$('#btnLink').addEventListener('click', () => copyText(shareLink(), 'Lien copié. Collez-le dans un mail ou un message.'));
+$('#btnLink').addEventListener('click', () => {
+  if (IN_FRAME){ copyText((state.q ? 'Recherche dans Docusearch : « ' + state.q + ' »' + (state.client ? ' (contrat : ' + fullName(byId(state.client)) + ')' : '') + '\n' : '') + APP_URL, 'Copié : la question et le lien de l\'outil.'); return; }
+  copyText(shareLink(), 'Lien copié. Collez-le dans un mail ou un message.');
+});
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-sugg],[data-sim],[data-q],[data-open],[data-act],[data-goto],[data-tab],[data-cp],[data-df],[data-cpfiche]');
   if (!t) return;
@@ -1448,7 +1489,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'back'){ state.mode = 'search'; renderLight(); }
   else if (t.dataset.act === 'clearsel'){ state.sel.clear(); renderLight(); }
   else if (t.dataset.act === 'print'){ printPage(); }
-  else if (t.dataset.act === 'report'){ copyText('Question à ajouter dans l\'outil de recherche des notices : « ' + state.q + ' »' + (state.client ? ' (contrat : ' + fullName(byId(state.client)) + ')' : '') + '\nLien : ' + shareLink(), 'Copié : collez-le dans un message à la personne qui gère l\'outil.'); }
+  else if (t.dataset.act === 'report'){ copyText('Question à ajouter dans l\'outil de recherche des notices : « ' + state.q + ' »' + (state.client ? ' (contrat : ' + fullName(byId(state.client)) + ')' : '') + '\nLien : ' + (IN_FRAME ? APP_URL : shareLink()), 'Copié : collez-le dans un message à la personne qui gère l\'outil.'); }
   else if (t.dataset.act === 'logcopy'){ copyText('Recherches sans bon résultat dans l\'outil des notices :\n' + logGet().map(x => '- ' + x.q).join('\n'), 'Copié : la liste des recherches.'); }
   else if (t.dataset.act === 'logclear'){ logSet([]); renderFoot(); }
   else if (t.dataset.act === 'aiask'){ aiAsk(); }
@@ -1457,6 +1498,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'more'){ state.dLimit += 60; renderLight(); }
 });
 document.addEventListener('change', e => {
+  if (e.target && e.target.dataset && e.target.dataset.act === 'aiauto'){ try { localStorage.setItem(AUTO_KEY, e.target.checked ? '1' : '0'); } catch (x) {} if (e.target.checked) aiSchedule(); else clearTimeout(aiTimer); renderMain(); return; }
   const c = e.target.closest('[data-sel]');
   if (c){
     if (c.checked) state.sel.add(c.dataset.sel); else state.sel.delete(c.dataset.sel);
